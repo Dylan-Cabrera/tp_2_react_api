@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 
-export const useFetch = (query) => {
+export const useFetch = ({ query, count }) => {
     const [data, setData] = useState({})
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -40,7 +40,7 @@ export const useFetch = (query) => {
 
     useEffect(() => {
         fetchData()
-    }, [])
+    }, [count])
 
     return { data, isLoading, error, fetchData }
 }

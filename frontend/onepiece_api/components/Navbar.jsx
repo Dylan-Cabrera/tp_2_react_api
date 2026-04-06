@@ -9,14 +9,6 @@ export const Navbar = () => {
                     <span className="text-white">Wiki</span>
                 </Link>
 
-                <div className="flex-1 max-w-md">
-                    <input
-                        type="text"
-                        placeholder="Buscar personaje..."
-                        className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm text-white
-                                   placeholder-gray-500 focus:outline-none focus:border-red-500/50 transition-colors"
-                    />
-                </div>
                 <div className="flex items-center gap-4 shrink-0">
                     <Link
                         to="/"

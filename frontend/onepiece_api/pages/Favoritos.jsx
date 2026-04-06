@@ -19,7 +19,7 @@ export const Favoritos = () => {
         const datos = await respuesta.json()
         setFavoritos(datos)
         setIsLoading(false)
-        await console.log(datos)
+        console.log(datos)
     }
 
     //eliminar
@@ -40,7 +40,7 @@ export const Favoritos = () => {
             <h2 className="text-2xl font-bold mb-4">Favoritos</h2>
         </div>
         {isLoading ? (<Loading />) :
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap justify-center gap-4">
                         {favoritos?.map((f) => (
                             <div key={f.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 w-64 hover:shadow-md transition">
                                 <img src={f.avatarSrc} alt={f.name} className="w-full h-40  rounded-lg mb-3"/>

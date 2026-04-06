@@ -49,11 +49,10 @@ export const Home = () => {
         : todosLosPersonajes
 
     return (
-        <>
-            {isLoading ? (<Loading />) :
-            <> 
+        <div className="flex flex-col items-center w-full max-w-6xl mx-auto px-4">
+             
             {/* buscador */}
-            <div className="flex-1 max-w-md">
+            <div className="w-full max-w-md mx-auto mt-5">
                     <input
                         type="text"
                         placeholder="Buscar personaje..."
@@ -62,12 +61,30 @@ export const Home = () => {
                         className="flex justify-center items-center w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm text-white
                                    placeholder-gray-500 focus:outline-none focus:border-red-500/50 transition-colors"
                     />
+                    
                 </div>
-                <br />
-                <button onClick={() => handleDecrement(1)}>Anterior</button>
-                <button onClick={() => handleIncrement(1)}>Siguiente</button>
-                <br />
-            <div className="flex flex-wrap gap-4">
+                <div className="flex items-center justify-center gap-4 my-4">
+                    <button
+                        onClick={() => handleDecrement(1)}
+                        className="px-5 py-2 bg-gray-800 text-white text-sm font-medium rounded-lg
+                                   border border-gray-700 hover:bg-gray-700 hover:border-red-500/50
+                                   transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                        disabled={count <= 1}
+                    >
+                        ← Anterior
+                    </button>
+                    <span className="text-sm text-gray-400 font-medium">Página {count}</span>
+                    <button
+                        onClick={() => handleIncrement(1)}
+                        className="px-5 py-2 bg-gray-800 text-white text-sm font-medium rounded-lg
+                                   border border-gray-700 hover:bg-gray-700 hover:border-red-500/50
+                                   transition-all duration-200"
+                    >
+                        Siguiente →
+                    </button>
+                </div>
+            {isLoading ? (<Loading />) :
+            <div className="flex flex-wrap justify-center gap-4">
                 {personajes?.map((p, i) => (
                     <div key={i} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 w-64 hover:shadow-md transition">
                         <img src={p.avatarSrc} alt={p.englishName} className="w-full h-40  rounded-lg mb-3"/>
@@ -77,7 +94,7 @@ export const Home = () => {
                     </div>
                 ))}
             </div>
-                </>
+            
             }
-        </>)
+        </div>)
 }

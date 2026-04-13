@@ -1,13 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Loading } from "../components/Loading"
 import { useFetch } from "../hooks/useFetch"
 import { useCount } from "../hooks/useCount";
 
 export const Home = () => {
     const filledStar = "★";
-    const emptyStar = "☆";  
+    const emptyStar = "☆";
+    const [favoritos, setFavoritos] = useState([])
 
+    // Obtener favoritos del backend
+    const obtenerFavoritos = async () => {
+        try {
+            const res = await fetch('http://localhost:3005/onepiece/favorite-characters')
+            const datos = await res.json()
+            setFavoritos(datos)
+        } catch (error) {
+            console.log('Error al obtener favoritos:', error)
+        }
+    }
+
+    useEffect(() => {
+        obtenerFavoritos()
+    }, [])
+
+    // Verificar si un personaje ya está en favoritos
+    const esFavorito = (apiId) => favoritos.some((f) => String(f.apiId) === String(apiId))
+
+    //count para la paginacion
     const [count, handleIncrement, handleDecrement] = useCount(1)
+    //fetch de personajes con graphql
     const { data, isLoading } = useFetch({query: `
         query {
             characters(page: ${count}) {
@@ -18,6 +39,7 @@ export const Home = () => {
                     prev
                 }
                 results {
+                    id
                     englishName
                     avatarSrc
                     description
@@ -27,7 +49,9 @@ export const Home = () => {
         }`, count})
         const [busqueda, setBusqueda] = useState("")
 
+        //agregar personajes a favoritos
         const addFavoriteCharacters = async (p) => {
+            if (esFavorito(p.id)) return //por si ya esta en favoritos
             await fetch('http://localhost:3005/onepiece/favorite-characters', {
                 method: 'POST',
                 headers: {
@@ -37,11 +61,14 @@ export const Home = () => {
                     name: p.englishName,
                     description: p.description,
                     avatarSrc: p.avatarSrc,
-                    bounty: p.bounty
+                    bounty: p.bounty,
+                    apiId: p.id
                 })
             })
+            obtenerFavoritos() // Refrescar la lista de favoritos
         };
 
+    //filtro del buscador
     const todosLosPersonajes = data?.data?.characters?.results
     const personajes = busqueda
         ? todosLosPersonajes?.filter((p) =>
@@ -63,6 +90,7 @@ export const Home = () => {
                     />
                     
                 </div>
+                {/*botones de paginacion */}
                 <div className="flex items-center justify-center gap-4 my-4">
                     <button
                         onClick={() => handleDecrement(1)}
@@ -85,12 +113,21 @@ export const Home = () => {
                 </div>
             {isLoading ? (<Loading />) :
             <div className="flex flex-wrap justify-center gap-4">
+                {/* renderizado de personajes */}
                 {personajes?.map((p, i) => (
                     <div key={i} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 w-64 hover:shadow-md transition">
                         <img src={p.avatarSrc} alt={p.englishName} className="w-full h-40  rounded-lg mb-3"/>
                         <h3 className="text-lg font-semibold text-gray-800">{p.englishName}</h3>
                         <p className="text-sm text-gray-500 mt-1 line-clamp-3">{p.description}</p>
-                        <button onClick={() => addFavoriteCharacters(p)} className="mt-4 w-full bg-gray-900 text-white text-sm py-2 rounded-lg hover:bg-gray-700 transition">Agregar a favoritos</button>
+                        <button 
+                        onClick={() => addFavoriteCharacters(p)} 
+                        className={`mt-4 w-full text-sm py-2 rounded-lg transition 
+                        ${esFavorito(p.id) 
+                        ? 'bg-yellow-300 text-gray-900 hover:bg-yellow-200' 
+                        : 'bg-gray-900 text-white hover:bg-gray-700'}`}>
+                            {esFavorito(p.id) 
+                            ? `${filledStar} En favoritos` 
+                            : `${emptyStar} Agregar a favoritos`}</button>
                     </div>
                 ))}
             </div>

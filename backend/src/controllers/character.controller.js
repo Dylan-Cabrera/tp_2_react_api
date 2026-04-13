@@ -16,7 +16,7 @@ export const getFavoriteCharacters = async (req, res) => {
 }
 
 export const createFavoriteCharacters = async (req, res) => {
-    const { id, name, description, avatarSrc, bounty } = req.body;
+    const { id, name, description, avatarSrc, bounty, apiId } = req.body;
 
     try {
         const favoriteCharacter = await CharacterModel.findAll({ where: { name: name } });
@@ -24,7 +24,7 @@ export const createFavoriteCharacters = async (req, res) => {
             return res.status(400).json({ message: 'El personaje ya está en favoritos' });
         }
 
-        await CharacterModel.create({ id, name, description, avatarSrc, bounty: parseInt(bounty) });
+        await CharacterModel.create({ id, name, description, avatarSrc, bounty: parseInt(bounty), apiId });
         res.status(200).json({ message: 'Personaje agregado a favoritos' });
     } catch (error) {
         console.log(error);
@@ -32,7 +32,7 @@ export const createFavoriteCharacters = async (req, res) => {
 }
 
 export const updateFavoriteCharacters = async (req, res) => {
-    const { name, description, avatarSrc, bounty } = req.body;
+    const { name, description, avatarSrc, bounty, apiId } = req.body;
     try {
         const favoriteCharacter = await CharacterModel.findAll({ where: { id: req.params.id } });
         if (favoriteCharacter.length === 0) {

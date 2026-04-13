@@ -20,6 +20,10 @@ export const CharacterModel = sequelize.define(
     bounty: {
         type: DataTypes.INTEGER,
         allowNull: false
+    },
+    apiId: {
+        type: DataTypes.STRING,
+        allowNull: false
     }
 }
 );

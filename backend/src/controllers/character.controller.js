@@ -3,7 +3,7 @@ import { CharacterModel } from "../models/character.model.js";
 
 export const getFavoriteCharacters = async (req, res) => {
     try {
-        const favoriteCharacter = await CharacterModel.findAll();
+        const favoriteCharacter = await CharacterModel.findAll({where: {userId: req.user.id}});
 
         if (!favoriteCharacter) {
             return res.status(404).json({ message: 'No se encontraron personajes' });
@@ -24,7 +24,7 @@ export const createFavoriteCharacters = async (req, res) => {
             return res.status(400).json({ message: 'El personaje ya está en favoritos' });
         }
 
-        await CharacterModel.create({ id, name, description, avatarSrc, bounty: parseInt(bounty), apiId });
+        await CharacterModel.create({ id, name, description, avatarSrc, bounty: parseInt(bounty), apiId, userId: req.user.id });
         res.status(200).json({ message: 'Personaje agregado a favoritos' });
     } catch (error) {
         console.log(error);

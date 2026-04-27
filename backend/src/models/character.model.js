@@ -24,6 +24,10 @@ export const CharacterModel = sequelize.define(
     apiId: {
         type: DataTypes.STRING,
         allowNull: false
+    },
+    userId: {
+        type: DataTypes.INTEGER,
+        allowNull: false
     }
 }
 );

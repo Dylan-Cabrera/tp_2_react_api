@@ -2,52 +2,42 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from '../hooks/useForm'
 import { Loading } from '../components/Loading'
+import { useAuth } from '../hooks/useAuth'
 
 export const Login = () => {
     const initialForm = {
     username: "",
     password: ""
   }
-  const {form, handleChange, handleSubmit, handleReset} = useForm(initialForm)
+  const {form, handleChange, handleReset} = useForm(initialForm)
 
   
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState(null)
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   const handleLogin = async (event) => {
     event.preventDefault();
+    setError(null)
     try {
       setIsLoading(true)
-      const response = await fetch("http://localhost:3005/onepiece/login",{
-        method: "POST",
-        credentials: "include",
-        body: JSON.stringify(form),
-        headers: {
-          "Content-type": "application/json"
-        }
-      })
 
-      const data = await response.json()
+      // Usa la función login del contexto en vez de hacer fetch directo
+      const result = await login(form.username, form.password)
 
-      if(response.ok) {
+      if(result.success) {
         setIsLoading(false)
-        navigate("/home")
-        alert(data.message)
-      } else{
-        return (
-          <>
-          
-        <div className="hidden bg-red-100 text-red-700 p-3 rounded mb-4">
-          <p className="text-sm">
-            Credenciales incorrectas. Intenta nuevamente.
-          </p>
-        </div>
-          </>
-        )
+        navigate("/")
+      } else {
+        setIsLoading(false)
+        setError(result.message || "Credenciales incorrectas")
       }
 
     } catch (error) {
       console.log(error)
+      setIsLoading(false)
+      setError("Error de conexión")
     }
 
     handleReset()
@@ -60,6 +50,13 @@ export const Login = () => {
         <h2 className="text-3xl font-bold text-center mb-6 text-gray-800">
           Iniciar Sesión
         </h2>
+
+        {error && (
+          <div className="bg-red-100 text-red-700 p-3 rounded mb-4">
+            <p className="text-sm">{error}</p>
+          </div>
+        )}
+
         <form onSubmit={(event) => {handleLogin(event)}}>
         {isLoading ? (<Loading/>) : (
           <>

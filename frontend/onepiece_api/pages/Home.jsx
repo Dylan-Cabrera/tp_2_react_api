@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Loading } from "../components/Loading"
 import { useFetch } from "../hooks/useFetch"
 import { useCount } from "../hooks/useCount";
@@ -70,10 +70,13 @@ export const Home = () => {
 
     //filtro del buscador
     const todosLosPersonajes = data?.data?.characters?.results
-    const personajes = busqueda
-        ? todosLosPersonajes?.filter((p) =>
+    // useMemo: memoriza el resultado del filtrado para que solo se recalcule
+    // cuando cambia la búsqueda o los datos, no en cada render
+    const personajes = useMemo(() => {
+        if (!busqueda) return todosLosPersonajes
+        return todosLosPersonajes?.filter((p) =>
             p.englishName.toLowerCase().includes(busqueda.toLowerCase()))
-        : todosLosPersonajes
+    }, [busqueda, todosLosPersonajes])
 
     return (
         <div className="flex flex-col items-center w-full max-w-6xl mx-auto px-4">
